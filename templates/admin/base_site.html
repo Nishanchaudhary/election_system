@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Nepal Election Commission | Admin Dashboard{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        🗳️ Nepal Election Commission - Management System
+    </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}
+<div style="background-color: #800000; color: white; padding: 5px 15px; text-align: center;">
+    <strong>नेपाल निर्वाचन आयोग</strong> | Election Commission of Nepal
+</div>
+{% endblock %}

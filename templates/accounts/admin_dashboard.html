@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold">Admin Dashboard</h2>
+        <p class="text-gray-600">Manage voters, candidates, and elections</p>
+    </div>
+    
+    <div class="grid md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="text-2xl font-bold text-blue-600">{{ pending_voters }}</div>
+            <div class="text-gray-600">Pending Voters</div>
+            <a href="/admin/core/voter/?status__exact=PENDING" class="text-sm text-blue-500 hover:text-blue-600">View Details →</a>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="text-2xl font-bold text-yellow-600">{{ pending_candidates }}</div>
+            <div class="text-gray-600">Pending Candidates</div>
+            <a href="/admin/core/candidate/?status__exact=PENDING" class="text-sm text-blue-500 hover:text-blue-600">View Details →</a>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="text-2xl font-bold text-green-600">{{ total_voters }}</div>
+            <div class="text-gray-600">Total Verified Voters</div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="text-2xl font-bold text-purple-600">{{ total_candidates }}</div>
+            <div class="text-gray-600">Total Verified Candidates</div>
+        </div>
+    </div>
+    
+    <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-xl font-bold mb-4">Recent Voter Registrations</h3>
+            <div class="space-y-3">
+                {% for voter in recent_voters %}
+                <div class="border-b pb-3">
+                    <p class="font-semibold">{{ voter.full_name }}</p>
+                    <p class="text-sm text-gray-600">{{ voter.citizenship_number }}</p>
+                    <p class="text-xs text-gray-500">Status: 
+                        <span class="{% if voter.status == 'APPROVED' %}text-green-600{% elif voter.status == 'PENDING' %}text-yellow-600{% else %}text-red-600{% endif %}">
+                            {{ voter.status }}
+                        </span>
+                    </p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No recent registrations</p>
+                {% endfor %}
+            </div>
+            <div class="mt-4">
+                <a href="/admin/core/voter/" class="text-blue-500 hover:text-blue-600">View All Voters →</a>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-xl font-bold mb-4">Recent Candidate Registrations</h3>
+            <div class="space-y-3">
+                {% for candidate in recent_candidates %}
+                <div class="border-b pb-3">
+                    <p class="font-semibold">{{ candidate.full_name }}</p>
+                    <p class="text-sm text-gray-600">{{ candidate.party_name }}</p>
+                    <p class="text-xs text-gray-500">Status: 
+                        <span class="{% if candidate.status == 'APPROVED' %}text-green-600{% elif candidate.status == 'PENDING' %}text-yellow-600{% else %}text-red-600{% endif %}">
+                            {{ candidate.status }}
+                        </span>
+                    </p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No recent registrations</p>
+                {% endfor %}
+            </div>
+            <div class="mt-4">
+                <a href="/admin/core/candidate/" class="text-blue-500 hover:text-blue-600">View All Candidates →</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-xl font-bold mb-4">Quick Actions</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a href="/admin/core/voter/" class="bg-blue-100 text-blue-700 px-4 py-3 rounded-lg text-center hover:bg-blue-200">
+                Manage Voters
+            </a>
+            <a href="/admin/core/candidate/" class="bg-green-100 text-green-700 px-4 py-3 rounded-lg text-center hover:bg-green-200">
+                Manage Candidates
+            </a>
+            <a href="/admin/core/user/" class="bg-purple-100 text-purple-700 px-4 py-3 rounded-lg text-center hover:bg-purple-200">
+                Manage Users
+            </a>
+            <a href="/admin/" class="bg-gray-100 text-gray-700 px-4 py-3 rounded-lg text-center hover:bg-gray-200">
+                Full Admin Panel
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

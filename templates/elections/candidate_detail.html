@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ candidate.full_name }} - Candidate Profile | VoteSystem Nepal{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Candidate Profile Card -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header Banner -->
+        <div class="gradient-bg p-6 md:p-8">
+            <div class="flex flex-col md:flex-row items-center md:items-start justify-between">
+                <div class="text-center md:text-left mb-6 md:mb-0">
+                    <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">{{ candidate.full_name }}</h1>
+                    <p class="text-xl text-white opacity-90">{{ candidate.party_name }}</p>
+                    <div class="flex items-center justify-center md:justify-start mt-3 space-x-3">
+                        <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm text-white">
+                            <i class="fas fa-map-marker-alt mr-1"></i>{{ candidate.election_area }}
+                        </span>
+                        {% if candidate.is_approved %}
+                            <span class="bg-green-500 px-3 py-1 rounded-full text-sm text-white">
+                                <i class="fas fa-check-circle mr-1"></i>Verified
+                            </span>
+                        {% else %}
+                            <span class="bg-yellow-500 px-3 py-1 rounded-full text-sm text-white">
+                                <i class="fas fa-clock mr-1"></i>Pending
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="text-center">
+                    {% if candidate.photo %}
+                        <img src="{{ candidate.photo.url }}" alt="{{ candidate.full_name }}" 
+                             class="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover">
+                    {% else %}
+                        <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-gray-300 flex items-center justify-center">
+                            <i class="fas fa-user-tie text-5xl text-gray-500"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-200 bg-gray-50">
+            <div class="p-6 text-center">
+                <div class="text-3xl font-bold text-blue-600">{{ total_votes }}</div>
+                <div class="text-gray-600 mt-1">Total Votes Received</div>
+            </div>
+            <div class="p-6 text-center">
+                <div class="text-3xl font-bold text-green-600">{{ candidate_elections.count }}</div>
+                <div class="text-gray-600 mt-1">Elections Contested</div>
+            </div>
+            <div class="p-6 text-center">
+                <div class="text-3xl font-bold text-purple-600">{{ candidate.created_at|date:"Y" }}</div>
+                <div class="text-gray-600 mt-1">Active Since</div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="p-6 md:p-8">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Left Column - Personal Info -->
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-blue-600"></i>
+                        </div>
+                        Personal Information
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center pb-3 border-b">
+                            <span class="text-gray-600 font-medium mb-1 sm:mb-0">Full Name</span>
+                            <span class="text-gray-900 font-semibold">{{ candidate.full_name }}</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center pb-3 border-b">
+                            <span class="text-gray-600 font-medium mb-1 sm:mb-0">Party Name</span>
+                            <span class="text-gray-900 font-semibold">{{ candidate.party_name }}</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center pb-3 border-b">
+                            <span class="text-gray-600 font-medium mb-1 sm:mb-0">Election Area</span>
+                            <span class="text-gray-900 font-semibold">{{ candidate.election_area }}</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center pb-3 border-b">
+                            <span class="text-gray-600 font-medium mb-1 sm:mb-0">Registration Date</span>
+                            <span class="text-gray-900">{{ candidate.created_at|date:"F j, Y" }}</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center pb-3 border-b">
+                            <span class="text-gray-600 font-medium mb-1 sm:mb-0">Status</span>
+                            {% if candidate.is_approved %}
+                                <span class="text-green-600 font-semibold">Approved</span>
+                            {% else %}
+                                <span class="text-yellow-600 font-semibold">Pending Approval</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column - Party Symbols -->
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-flag text-purple-600"></i>
+                        </div>
+                        Party Symbols
+                    </h2>
+                    <div class="space-y-6">
+                        {% if candidate.party_symbol %}
+                        <div class="bg-gray-50 rounded-xl p-6 text-center">
+                            <h3 class="font-semibold text-gray-700 mb-3">Party Symbol</h3>
+                            <img src="{{ candidate.party_symbol.url }}" alt="Party Symbol" 
+                                 class="h-32 mx-auto object-contain">
+                        </div>
+                        {% endif %}
+                        
+                        {% if candidate.symbol %}
+                        <div class="bg-gray-50 rounded-xl p-6 text-center">
+                            <h3 class="font-semibold text-gray-700 mb-3">Election Symbol</h3>
+                            <img src="{{ candidate.symbol.url }}" alt="Election Symbol" 
+                                 class="h-32 mx-auto object-contain">
+                        </div>
+                        {% else %}
+                        <div class="bg-gray-50 rounded-xl p-6 text-center">
+                            <i class="fas fa-image text-6xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-500">No symbol uploaded</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Manifesto Section -->
+            <div class="mt-10">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-file-alt text-green-600"></i>
+                    </div>
+                    Election Manifesto
+                </h2>
+                <div class="bg-gray-50 rounded-xl p-6">
+                    <div class="prose max-w-none">
+                        <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ candidate.manifesto|linebreaks }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if candidate_elections %}
+            <!-- Elections Participated -->
+            <div class="mt-10">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-vote-yea text-orange-600"></i>
+                    </div>
+                    Elections Participated
+                </h2>
+                <div class="space-y-4">
+                    {% for ec in candidate_elections %}
+                    <div class="border border-gray-200 rounded-xl p-4 hover:shadow-lg transition">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                            <div>
+                                <h3 class="font-semibold text-lg">{{ ec.election.title }}</h3>
+                                <p class="text-gray-600 text-sm">{{ ec.constituency }}</p>
+                                <p class="text-gray-500 text-xs mt-1">
+                                    <i class="fas fa-calendar-alt mr-1"></i>
+                                    {{ ec.election.start_date|date:"F j, Y" }} - {{ ec.election.end_date|date:"F j, Y" }}
+                                </p>
+                            </div>
+                            <div class="mt-3 md:mt-0">
+                                {% if ec.election.is_completed and ec.election.is_result_declared %}
+                                    <a href="{% url 'voting:results' ec.election.id %}" 
+                                       class="inline-flex items-center bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">
+                                        <i class="fas fa-chart-bar mr-2"></i>View Results
+                                    </a>
+                                {% elif ec.election.is_ongoing %}
+                                    <span class="inline-flex items-center bg-blue-100 text-blue-700 px-4 py-2 rounded-lg">
+                                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
+                                        Ongoing
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center bg-gray-100 text-gray-600 px-4 py-2 rounded-lg">
+                                        <i class="fas fa-clock mr-2"></i>Completed
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if results %}
+            <!-- Performance in Elections -->
+            <div class="mt-10">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-chart-line text-red-600"></i>
+                    </div>
+                    Performance Overview
+                </h2>
+                <div class="space-y-4">
+                    {% for result in results %}
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold">{{ result.election.title }}</span>
+                            <span class="text-2xl font-bold text-blue-600">{{ result.total_votes }}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: {% widthratio result.total_votes results.0.total_votes 100 %}%"></div>
+                        </div>
+                        <p class="text-gray-600 text-sm mt-2">{{ result.constituency|default:"Nationwide" }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Related Candidates -->
+            {% if related_candidates %}
+            <div class="mt-10">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-users text-indigo-600"></i>
+                    </div>
+                    Other Candidates from {{ candidate.party_name }}
+                </h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {% for related in related_candidates %}
+                    <a href="{% url 'elections:candidate_detail' related.id %}" 
+                       class="bg-white border border-gray-200 rounded-xl p-4 text-center hover:shadow-lg transition transform hover:-translate-y-1">
+                        {% if related.photo %}
+                            <img src="{{ related.photo.url }}" alt="{{ related.full_name }}" 
+                                 class="w-20 h-20 rounded-full mx-auto mb-3 object-cover">
+                        {% else %}
+                            <div class="w-20 h-20 rounded-full bg-gray-200 mx-auto mb-3 flex items-center justify-center">
+                                <i class="fas fa-user-tie text-3xl text-gray-400"></i>
+                            </div>
+                        {% endif %}
+                        <h3 class="font-semibold text-sm">{{ related.full_name|truncatechars:20 }}</h3>
+                        <p class="text-xs text-gray-500 mt-1">{{ related.election_area|truncatechars:15 }}</p>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Action Buttons - FIXED VERSION -->
+            <div class="mt-10 pt-6 border-t flex flex-wrap justify-center gap-4">
+                <button onclick="window.print()" 
+                        class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition flex items-center">
+                    <i class="fas fa-print mr-2"></i>Print Profile
+                </button>
+                <button onclick="shareProfile()" 
+                        class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition flex items-center">
+                    <i class="fas fa-share-alt mr-2"></i>Share Profile
+                </button>
+                {% if user.is_authenticated and user.role == 'VOTER' and candidate_elections %}
+                    {% with first_election=candidate_elections.first %}
+                        <a href="{% url 'voting:cast_vote' first_election.election.id %}" 
+                           class="px-6 py-3 gradient-bg text-white rounded-lg hover:shadow-lg transition flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i>Vote Now
+                        </a>
+                    {% endwith %}
+                {% elif user.is_authenticated and user.role == 'VOTER' and not candidate_elections %}
+                    <button disabled 
+                            class="px-6 py-3 bg-gray-400 text-white rounded-lg cursor-not-allowed flex items-center">
+                        <i class="fas fa-ban mr-2"></i>No Active Elections
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Share profile function
+    function shareProfile() {
+        if (navigator.share) {
+            navigator.share({
+                title: '{{ candidate.full_name }} - Candidate Profile',
+                text: 'Check out the profile of {{ candidate.full_name }} from {{ candidate.party_name }}',
+                url: window.location.href
+            }).catch((error) => {
+                console.log('Error sharing:', error);
+                copyToClipboard();
+            });
+        } else {
+            copyToClipboard();
+        }
+    }
+    
+    function copyToClipboard() {
+        const dummy = document.createElement('input');
+        const text = window.location.href;
+        document.body.appendChild(dummy);
+        dummy.value = text;
+        dummy.select();
+        document.execCommand('copy');
+        document.body.removeChild(dummy);
+        
+        // Show notification
+        const notification = document.createElement('div');
+        notification.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
+        notification.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Link copied to clipboard!';
+        document.body.appendChild(notification);
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+    
+    // Add animation class to cards
+    document.querySelectorAll('.hover\\:shadow-lg').forEach(card => {
+        card.classList.add('transition-all', 'duration-300');
+    });
+</script>
+
+<style>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease-out;
+    }
+    
+    @media print {
+        nav, footer, .action-buttons, #actionButtons {
+            display: none !important;
+        }
+        body {
+            background: white;
+        }
+        .gradient-bg {
+            background: #667eea !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+</style>
+{% endblock %}

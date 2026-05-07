@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Election Results - {{ election.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold mb-4 gradient-text">{{ election.title }}</h1>
+        <p class="text-gray-600 text-lg">Final Election Results</p>
+    </div>
+
+    {% if results %}
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="gradient-bg text-white">
+                    <tr>
+                        <th class="px-6 py-4 text-left">Rank</th>
+                        <th class="px-6 py-4 text-left">Candidate</th>
+                        <th class="px-6 py-4 text-left">Party</th>
+                        <th class="px-6 py-4 text-left">Votes</th>
+                        <th class="px-6 py-4 text-left">Percentage</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for result in results %}
+                    <tr class="{% if forloop.first %}bg-yellow-50{% endif %} hover:bg-gray-50 transition">
+                        <td class="px-6 py-4">
+                            {% if forloop.first %}
+                                <i class="fas fa-trophy text-yellow-500 text-2xl"></i>
+                            {% else %}
+                                {{ forloop.counter }}
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center space-x-3">
+                                <img src="{{ result.candidate.photo.url }}" alt="{{ result.candidate.full_name }}" class="w-10 h-10 rounded-full object-cover">
+                                <div>
+                                    <p class="font-semibold">{{ result.candidate.full_name }}</p>
+                                    <p class="text-xs text-gray-500">{{ result.constituency }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">{{ result.candidate.party_name }}</td>
+                        <td class="px-6 py-4 font-bold text-blue-600">{{ result.total_votes }}</td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full" style="width: {% widthratio result.total_votes results.0.total_votes 100 %}%"></div>
+                                </div>
+                                <span class="text-sm">{% widthratio result.total_votes results.0.total_votes 100 %}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Winner Announcement -->
+    {% if results %}
+    <div class="mt-8 gradient-bg rounded-2xl p-8 text-white text-center">
+        <i class="fas fa-crown text-5xl mb-4"></i>
+        <h2 class="text-2xl font-bold mb-2">Winner Announcement</h2>
+        <p class="text-xl mb-2">{{ results.first.candidate.full_name }}</p>
+        <p class="opacity-90">{{ results.first.candidate.party_name }}</p>
+        <p class="mt-4 text-lg">Total Votes: {{ results.first.total_votes }}</p>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="text-center py-12">
+        <i class="fas fa-chart-line text-6xl text-gray-400 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-600">No Results Available</h3>
+        <p class="text-gray-500 mt-2">Results will be published soon after the election ends.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

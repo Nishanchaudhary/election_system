@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Cast Your Vote - {{ election.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="gradient-bg p-8 text-white text-center">
+            <i class="fas fa-vote-yea text-5xl mb-4"></i>
+            <h1 class="text-3xl font-bold mb-2">Cast Your Vote</h1>
+            <p class="opacity-90">{{ election.title }}</p>
+        </div>
+
+        <div class="p-8">
+            <!-- Token Information -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-blue-800">Your Voting Token</p>
+                        <p class="font-mono font-bold text-blue-900">{{ token.token|truncatechars:20 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-blue-800">Expires</p>
+                        <p class="font-semibold text-blue-900">{{ token.expires_at|date:"F j, Y, g:i a" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" id="voteForm">
+                {% csrf_token %}
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    {% for ec in candidates %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="candidate" value="{{ ec.candidate.id }}" class="hidden candidate-radio">
+                        <div class="border-2 border-gray-200 rounded-2xl p-4 hover:border-purple-500 transition candidate-card">
+                            <div class="text-center">
+                                <div class="w-32 h-32 mx-auto mb-4">
+                                    <img src="{{ ec.candidate.photo.url }}" alt="{{ ec.candidate.full_name }}" class="w-full h-full object-cover rounded-full border-4 border-gray-200">
+                                </div>
+                                <h3 class="text-lg font-bold">{{ ec.candidate.full_name }}</h3>
+                                <p class="text-purple-600 text-sm mb-2">{{ ec.candidate.party_name }}</p>
+                                <p class="text-gray-500 text-xs">{{ ec.constituency }}</p>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <div class="inline-block w-5 h-5 border-2 border-gray-300 rounded-full candidate-radio-indicator"></div>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+                        <div class="text-sm text-yellow-800">
+                            <p class="font-semibold mb-1">Important Notice:</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Your vote is final and cannot be changed once submitted</li>
+                                <li>You can only vote once in this election</li>
+                                <li>Your identity will remain anonymous</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <button type="button" onclick="history.back()" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" id="submitVote" disabled class="px-8 py-3 gradient-bg text-white rounded-lg font-semibold hover:shadow-lg transition opacity-50 cursor-not-allowed">
+                        <i class="fas fa-check-circle mr-2"></i>Confirm Vote
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const radios = document.querySelectorAll('.candidate-radio');
+    const submitBtn = document.getElementById('submitVote');
+    const cards = document.querySelectorAll('.candidate-card');
+
+    radios.forEach((radio, index) => {
+        radio.addEventListener('change', function() {
+            if (this.checked) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                
+                cards.forEach(card => {
+                    card.classList.remove('border-purple-500', 'bg-purple-50');
+                });
+                cards[index].classList.add('border-purple-500', 'bg-purple-50');
+            }
+        });
+    });
+
+    document.getElementById('voteForm').addEventListener('submit', function(e) {
+        if (!confirm('Are you sure you want to cast your vote? This action cannot be undone.')) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

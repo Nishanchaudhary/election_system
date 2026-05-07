@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Candidate Dashboard - VoteSystem Nepal{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Welcome Banner -->
+    <div class="gradient-bg rounded-2xl p-8 mb-8 text-white">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">Welcome, {{ candidate.full_name }}!</h1>
+                <p class="opacity-90">{{ candidate.party_name }} - Candidate Dashboard</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                {% if is_approved %}
+                    <span class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                        <i class="fas fa-check-circle mr-2"></i>Approved Candidate
+                    </span>
+                {% else %}
+                    <span class="bg-yellow-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                        <i class="fas fa-clock mr-2"></i>Pending Approval
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-chart-bar text-blue-600 text-xl"></i>
+                </div>
+                <span class="text-3xl font-bold text-blue-600">{{ total_votes }}</span>
+            </div>
+            <h3 class="font-semibold text-gray-800">Total Votes Received</h3>
+            <p class="text-gray-600 text-sm mt-1">Across all elections</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-trophy text-green-600 text-xl"></i>
+                </div>
+                <span class="text-3xl font-bold text-green-600">{{ results.count }}</span>
+            </div>
+            <h3 class="font-semibold text-gray-800">Elections Contested</h3>
+            <p class="text-gray-600 text-sm mt-1">Total participations</p>
+        </div>
+    </div>
+
+    <!-- Candidate Information -->
+    <div class="grid md:grid-cols-2 gap-8 mb-8">
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <i class="fas fa-user-circle text-blue-600 mr-3"></i>
+                Personal Information
+            </h2>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center pb-3 border-b">
+                    <span class="text-gray-600">Full Name</span>
+                    <span class="font-semibold">{{ candidate.full_name }}</span>
+                </div>
+                <div class="flex justify-between items-center pb-3 border-b">
+                    <span class="text-gray-600">Party Name</span>
+                    <span class="font-semibold">{{ candidate.party_name }}</span>
+                </div>
+                <div class="flex justify-between items-center pb-3 border-b">
+                    <span class="text-gray-600">Election Area</span>
+                    <span class="font-semibold">{{ candidate.election_area }}</span>
+                </div>
+                <div class="flex justify-between items-center pb-3 border-b">
+                    <span class="text-gray-600">Status</span>
+                    <span class="font-semibold text-green-600">{{ candidate.get_status_display }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <i class="fas fa-file-alt text-blue-600 mr-3"></i>
+                Manifesto Summary
+            </h2>
+            <p class="text-gray-700 leading-relaxed">{{ candidate.manifesto|truncatewords:100 }}</p>
+            {% if candidate.manifesto|length > 100 %}
+                <button class="mt-4 text-blue-600 hover:text-blue-700 font-medium">Read More →</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Election Results -->
+    {% if results %}
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold mb-6 flex items-center">
+            <i class="fas fa-chart-line text-blue-600 mr-3"></i>
+            Election Performance
+        </h2>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Election</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Constituency</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Votes</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for result in results %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">{{ result.election.title }}</td>
+                        <td class="px-6 py-4">{{ result.constituency|default:"-" }}</td>
+                        <td class="px-6 py-4 font-semibold text-blue-600">{{ result.total_votes }}</td>
+                        <td class="px-6 py-4">
+                            {% if result.election.is_result_declared %}
+                                <span class="text-green-600">Declared</span>
+                            {% else %}
+                                <span class="text-yellow-600">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

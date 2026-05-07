@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Election Commission Nepal{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        }
+        .animate-fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-scale {
+            transition: transform 0.3s ease;
+        }
+        .animate-scale:hover {
+            transform: scale(1.05);
+        }
+        .sidebar {
+            transition: transform 0.3s ease;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Mobile Menu Button -->
+    <div class="md:hidden fixed top-4 left-4 z-50">
+        <button id="mobileMenuBtn" class="bg-white p-2 rounded-lg shadow-lg">
+            <i class="fas fa-bars text-2xl text-gray-700"></i>
+        </button>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'home' %}" class="flex items-center space-x-2">
+                        <i class="fas fa-vote-yea text-3xl text-blue-600"></i>
+                        <div>
+                            <span class="text-xl font-bold gradient-text">VoteSystem Nepal</span>
+                            <p class="text-xs text-gray-500">Election Commission</p>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{% url 'home' %}" class="text-gray-700 hover:text-blue-600 transition font-medium">Home</a>
+                    <a href="{% url 'elections:list' %}" class="text-gray-700 hover:text-blue-600 transition font-medium">Elections</a>
+                    <a href="{% url 'elections:candidates_list' %}" class="text-gray-700 hover:text-blue-600 transition font-medium">Candidates</a>
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'VOTER' %}
+                            <a href="{% url 'accounts:voter_dashboard' %}" class="text-gray-700 hover:text-blue-600 transition font-medium">Dashboard</a>
+                        {% elif user.role == 'CANDIDATE' %}
+                            <a href="{% url 'accounts:candidate_dashboard' %}" class="text-gray-700 hover:text-blue-600 transition font-medium">Dashboard</a>
+                        {% elif user.role == 'ADMIN' %}
+                            <a href="/admin/" class="text-gray-700 hover:text-blue-600 transition font-medium">Admin Panel</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <div class="relative group">
+                            <button class="flex items-center space-x-3 bg-gray-50 px-4 py-2 rounded-full hover:bg-gray-100 transition">
+                                <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-white text-sm"></i>
+                                </div>
+                                <span class="font-medium">{{ user.username }}</span>
+                                <i class="fas fa-chevron-down text-sm text-gray-500"></i>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl hidden group-hover:block z-50">
+                                <div class="p-3 border-b">
+                                    <p class="font-semibold">{{ user.get_full_name|default:user.username }}</p>
+                                    <p class="text-xs text-gray-500">{{ user.get_role_display }}</p>
+                                </div>
+                                <a href="{% url 'accounts:logout' %}" class="flex items-center space-x-2 px-4 py-3 text-red-600 hover:bg-red-50 rounded-b-xl">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Logout</span>
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="text-gray-700 hover:text-blue-600 font-medium">Login</a>
+                        <div class="relative group">
+                            <button class="gradient-bg text-white px-5 py-2 rounded-full hover:shadow-lg transition font-medium">
+                                Register
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl hidden group-hover:block z-50">
+                                <a href="{% url 'accounts:register_voter' %}" class="flex items-center space-x-2 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-t-xl">
+                                    <i class="fas fa-user-check text-blue-500"></i>
+                                    <span>As Voter</span>
+                                </a>
+                                <a href="{% url 'accounts:register_candidate' %}" class="flex items-center space-x-2 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-b-xl">
+                                    <i class="fas fa-user-tie text-purple-500"></i>
+                                    <span>As Candidate</span>
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="fixed top-20 right-4 z-50 space-y-2 max-w-md">
+            {% for message in messages %}
+                <div class="animate-fade-in px-6 py-4 rounded-xl shadow-lg transform transition-all duration-500 
+                    {% if message.tags == 'success' %}bg-green-500{% elif message.tags == 'error' %}bg-red-500{% else %}bg-blue-500{% endif %} text-white">
+                    <div class="flex items-center space-x-2">
+                        {% if message.tags == 'success' %}
+                            <i class="fas fa-check-circle text-xl"></i>
+                        {% elif message.tags == 'error' %}
+                            <i class="fas fa-exclamation-circle text-xl"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle text-xl"></i>
+                        {% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="min-h-screen">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-12 pb-6 mt-20">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-vote-yea text-2xl text-blue-400"></i>
+                        <span class="text-xl font-bold">VoteSystem Nepal</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">Empowering democracy through secure and transparent digital elections.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">About Election Commission</a></li>
+                        <li><a href="#" class="hover:text-white transition">Voter Registration</a></li>
+                        <li><a href="#" class="hover:text-white transition">Candidate Guidelines</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">FAQs</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white transition">Help Center</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contact Info</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Kathmandu, Nepal</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-phone"></i>
+                            <span>+977-1-1234567</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@votesystem.gov.np</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-6 text-center text-gray-400 text-sm">
+                <p>&copy; 2024 Election Commission Nepal. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                const sidebar = document.getElementById('mobileSidebar');
+                if (sidebar) {
+                    sidebar.classList.toggle('open');
+                }
+            });
+        }
+
+        // Auto-hide messages after 5 seconds
+        setTimeout(() => {
+            const messages = document.querySelectorAll('.animate-fade-in');
+            messages.forEach(msg => {
+                setTimeout(() => {
+                    msg.style.opacity = '0';
+                    setTimeout(() => msg.remove(), 300);
+                }, 5000);
+            });
+        }, 1000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
