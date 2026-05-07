@@ -86,8 +86,8 @@ Make sure you have the following installed:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/election-system-nepal.git
-cd election-system-nepal
+git clone https://github.com/Nishanchaudhary/election_system.git 
+cd election_system
 
 # Create virtual environment
 python -m venv venv
